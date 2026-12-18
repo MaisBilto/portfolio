@@ -1063,6 +1063,12 @@
   #about .about-grid{grid-template-columns:1fr}
   .about-main > .about-grid{margin-top:var(--s3)}
   .about-main > .prose{margin-bottom:var(--s5)}
+  /* the prose margin and the grid margin already open the gap above "What I
+     build"; the label's own top margin on top of them left about 55px of empty
+     space, so the first label drops it. Desktop only: on phones the learning record
+     sits between the prose and this label, and the margin is what separates them */
+  @media (min-width:60.0625rem) and (min-height:30.0625rem){
+    #about .about-grid > div:first-child > .label{margin-top:0}}
 
   /* .record is a figure, so .fill sizes to its content. The figure itself is a
      grid item under align-items:stretch and takes the row's full height, and
