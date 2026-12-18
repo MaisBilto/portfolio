@@ -1062,6 +1062,8 @@
      two-line description better than a half-width box did. */
   #about .about-grid{grid-template-columns:1fr}
   .about-main > .about-grid{margin-top:var(--s3)}
+  /* keeps a certification code like (CIS-TPRM) on one line instead of breaking at its hyphen */
+  .nobr{white-space:nowrap}
   .about-main > .prose{margin-bottom:var(--s5)}
   /* the prose margin and the grid margin already open the gap above "What I
      build"; the label's own top margin on top of them left about 55px of empty
