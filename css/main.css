@@ -104,7 +104,9 @@
      is in aria-label for screen readers. */
   h1 .nw{white-space:nowrap}
   .cert-mark{position:relative;display:inline-block;width:.64em;height:.64em;
-    margin-inline-start:.24em;vertical-align:.01em}
+    margin-inline-start:.24em;vertical-align:.01em;border-radius:50%}
+  /* the seal is a link to the certificate now, so keyboard users need to see where they are */
+  .cert-mark:focus-visible{outline:2px solid var(--hud);outline-offset:4px}
   /* Two stacked drop-shadows: a tight one that reads as the edge lighting up
      and a wide one that reads as the halo. One shadow alone was too faint to
      notice against the dark panel. The glow breathes with the ring. */
@@ -116,23 +118,31 @@
   .cert-mark .core{fill:var(--hud)}
   .cert-mark .tick{fill:none;stroke:#07100f;stroke-width:2.1;
     stroke-linecap:round;stroke-linejoin:round}
-  /* The label exists only where it can be hovered and has room: an invisible
-     absolutely-positioned box still widens the page, and at 320px it did. */
+  /* Hovering the seal shows the certificate itself; clicking goes to Training.
+     The preview exists only where it can be hovered and has room: an invisible
+     absolutely-positioned box still widens the page, and at 320px it did. On
+     touch screens the seal is just a link to #training. */
+  .cert-pop{display:none}
   @media (hover:hover) and (min-width:480px){
-    .cert-mark::after{content:attr(data-tip);position:absolute;top:50%;
-      inset-inline-start:calc(100% + .7rem);transform:translate(-4px,-50%);
-      font-family:"JetBrains Mono",monospace;font-size:.6rem;font-weight:500;
-      line-height:1;letter-spacing:.14em;white-space:nowrap;color:var(--hud);
-      padding:.4rem .55rem;background:#0a1219;box-shadow:inset 0 0 0 1px var(--hud-dim);
+    /* the h1 animates in with a transform, which makes it its own stacking
+       context; lift it so the preview sits above the role and lede below it */
+    h1:has(.cert-mark){position:relative;z-index:5}
+    /* top-aligned with the seal, not centred: .card-inner scrolls (overflow:auto),
+       so anything poking above it gets clipped */
+    .cert-pop{display:block;position:absolute;top:-.1em;z-index:20;
+      inset-inline-start:calc(100% + .8rem);width:clamp(220px,22vw,320px);
+      transform:translateX(-6px);padding:5px;background:#0a1219;
+      box-shadow:inset 0 0 0 1px var(--hud-dim),0 14px 40px rgba(0,0,0,.55);
       opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
-    .cert-mark:hover::after{opacity:1;transform:translate(0,-50%)}}
+    .cert-pop img{display:block;width:100%;height:auto}
+    .cert-mark:hover .cert-pop,.cert-mark:focus-visible .cert-pop{opacity:1;transform:none}}
   @keyframes certring{0%,100%{opacity:.5}50%{opacity:1}}
   @keyframes certglow{
     0%,100%{filter:drop-shadow(0 0 2px var(--hud-glow)) drop-shadow(0 0 7px var(--hud-dim))}
     50%{filter:drop-shadow(0 0 5px var(--hud)) drop-shadow(0 0 18px var(--hud))}}
   @media (prefers-reduced-motion:reduce){
     .cert-mark svg,.cert-mark .ring{animation:none}
-    .cert-mark::after{transition:none}}
+    .cert-pop{transition:none}}
   .sub{font-family:"JetBrains Mono",monospace;font-size:.7rem;color:var(--faint);
     letter-spacing:.16em;margin:0 0 var(--s5)}
   .role{font-size:1.15rem;color:var(--mut);margin:0 0 var(--s4)}

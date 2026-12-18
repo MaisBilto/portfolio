@@ -342,6 +342,37 @@
     });
   });
 
+  /* The certified seal beside the name. Where the page can be hovered, CSS shows
+     the certificate as a preview. A click (or tap) follows the link to
+     #training and, once the scroll there has finished, opens the CSA
+     certificate in the viewer. openModal() pins the scroll position it finds,
+     so opening mid-scroll would freeze the page half way: wait for scrollend,
+     with a timer as the fallback (older browsers, or already on Training,
+     where no scroll happens and scrollend never fires). */
+  var seal = document.querySelector('a.cert-mark'),
+      csaSel = 'a.cert[href$="servicenow-csa.jpg"]',
+      training = document.getElementById('training');
+  if (seal && training && training.querySelector(csaSel)) {
+    seal.addEventListener('click', function () {
+      var scroller = mobile.matches ? window : deck, done = false, timer;
+      function open() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        scroller.removeEventListener('scrollend', open);
+        /* open the whole ServiceNow strip at the CSA certificate, the same
+           gallery a click on its thumbnail opens, so prev/next and the
+           1 / N count are there */
+        var link = training.querySelector(csaSel),
+            strip = link.closest('.certs'),
+            shots = Array.prototype.slice.call(strip.querySelectorAll('a.cert'));
+        openGallery(strip, shots.indexOf(link));
+      }
+      scroller.addEventListener('scrollend', open);
+      timer = setTimeout(open, 1000);
+    });
+  }
+
   document.getElementById('lb-prev').addEventListener('click', function(){ show(at - 1); });
   document.getElementById('lb-next').addEventListener('click', function(){ show(at + 1); });
   document.getElementById('lb-x').addEventListener('click', function(){ lb.close(); });
