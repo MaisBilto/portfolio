@@ -148,7 +148,7 @@ is `botcheck` and must stay `display:none`. Free tier is 250 submissions a month
 
 - [ ] `projects/infinity-loaner.html` is empty; three `href="#"` links in Work point at nothing
 - [ ] Aurora Fleet Program still has a placeholder description
-- [ ] Real PDI screenshots for Infinity Loaner and KSA Tourism
+- [ ] Real PDI screenshots for Infinity Loaner
 - [ ] CV download button — the PDF carries a phone number and home city, decide first
 - [ ] Two ServiceNow AI course certificates not yet added
 - [ ] Test on a real phone, not just emulated viewports
