@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Policy to Proof — Mais Bilto</title>
+<meta name="description" content="Case study: one rule taken end to end on ServiceNow IRM, from a published policy to auto-generated controls, a quantified risk, attested evidence and a tracked failure.">
+<meta name="color-scheme" content="dark">
+
+<meta property="og:title" content="From Policy to Proof — Mais Bilto">
+<meta property="og:description" content="One rule on ServiceNow IRM: policy, controls, risk in dollars, evidence and a failure tracked to a fix.">
+<meta property="og:type" content="article">
+
+<!-- Same first-paint gate as index.html: body stays hidden until the LAST rule
+     of main.css applies, so main.css must stay the last stylesheet below. -->
+<style>
+  body{margin:0;background:#060a0f;color:#e4eaf1;
+       font-family:Inter,"Segoe UI",system-ui,sans-serif}
+  a{color:#5eead4;text-decoration:none}
+  .skip-link{position:absolute;top:-100%;left:1rem}
+  .pre body{visibility:hidden}
+</style>
+<script>
+  (function(){
+    var r = document.documentElement;
+    r.className += (r.className ? ' ' : '') + 'pre';
+    setTimeout(function(){ r.classList.remove('pre'); }, 1500);
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/case.css">
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body class="cs">
+<a class="skip-link" href="#deck">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="corner" viewBox="0 0 190 150">
+    <path d="M190 14 H 50 L 14 50 V 150" fill="none" stroke="#5eead4" stroke-width="1.6"/>
+    <path d="M190 5 H 46 L 5 46 V 150" fill="none" stroke="rgba(94,234,212,.34)" stroke-width="1"/>
+    <path d="M31 31 L 20 20" stroke="rgba(94,234,212,.55)" stroke-width="1"/>
+    <path d="M14 74 H 5" stroke="rgba(94,234,212,.5)" stroke-width="1"/>
+    <path d="M14 92 H 5" stroke="rgba(94,234,212,.5)" stroke-width="1"/>
+    <path d="M108 14 V 5" stroke="rgba(94,234,212,.5)" stroke-width="1"/>
+    <path d="M120 14 V 5" stroke="rgba(94,234,212,.5)" stroke-width="1"/>
+    <rect x="10.5" y="46.5" width="7" height="7" fill="#060a0f" stroke="#5eead4" stroke-width="1.2"/>
+    <rect x="60" y="10.5" width="26" height="7" fill="#060a0f" stroke="rgba(94,234,212,.45)" stroke-width="1"/>
+    <path d="M14 118 H 32 L 40 126" fill="none" stroke="rgba(94,234,212,.4)" stroke-width="1"/>
+  </symbol>
+</svg>
+
+
+<div class="stage">
+
+  <div class="frame">
+    <nav class="rail" aria-label="Sections">
+     <div class="fill">
+      <a href="#top" data-to="top" class="on" aria-label="Summary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg></a>
+      <a href="#problem" data-to="problem" aria-label="The problem"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+      <a href="#policy" data-to="policy" aria-label="From policy to controls"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></a>
+      <a href="#risk" data-to="risk" aria-label="Putting a number on risk"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></a>
+      <a href="#proof" data-to="proof" aria-label="Proving it"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="m9 14 2 2 4-4"/></svg></a>
+      <a href="#fail" data-to="fail" aria-label="When it fails"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg></a>
+      <a href="#debug" data-to="debug" aria-label="Things that broke"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9.5 8V6.5a2.5 2.5 0 0 1 5 0V8M3 13h4M17 13h4M4 19l3-2M20 19l-3-2M4 7l3 2M20 7l-3 2"/></svg></a>
+      <a href="#next" data-to="next" aria-label="What's next"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+     </div>
+    </nav>
+
+    <div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>SECTION</b></div>
+
+    <main class="deck hidescroll" id="deck">
+
+      <!-- ===== 00 · summary ===== -->
+      <section class="card cs-hero" id="top">
+        <span class="card-tag">CASE · 00 · SUMMARY</span>
+        <div class="card-inner">
+          <div class="split">
+            <div>
+              <p class="eyebrow" data-anim style="--i:0">Case study</p>
+              <h1 data-anim style="--i:1">From policy to proof</h1>
+              <p class="lede" data-anim style="--i:2">Policies make promises. Controls keep them. Evidence proves it. I built that chain end to end on ServiceNow Integrated Risk Management for one rule: when someone leaves the company, their access is gone within 24 hours.</p>
+              <div class="acts" data-anim style="--i:3"><a class="btn" href="#policy">Policy &amp; controls</a><a class="btn ghost" href="#risk">Risk in dollars</a></div>
+              <a class="cs-back" href="../index.html#work" data-anim style="--i:4">&#9666; Back to work</a>
+            </div>
+            <div class="panel" data-anim style="--i:5">
+              <div class="fill">
+                <div class="p-head"><span>case &middot; IRM</span><span class="pill alert">IN PROGRESS</span></div>
+                <dl class="rows">
+                  <div class="rrow"><dt>platform</dt><dd>ServiceNow IRM &middot; Personal Developer Instance</dd></div>
+                  <div class="rrow"><dt>modules</dt><dd>Policy &amp; Compliance &middot; Risk Management</dd></div>
+                  <div class="rrow"><dt>controls</dt><dd>1 rule &rarr; 2 controls, generated automatically</dd></div>
+                  <div class="rrow"><dt>risk</dt><dd>$200K &rarr; $5K a year</dd></div>
+                  <div class="rrow"><dt>acknowledged</dt><dd>100% of the audience</dd></div>
+                  <div class="rrow"><dt>progress</dt><dd>Sprints 1 and 2 of 6 &middot; Audit, TPRM, BCM and resilience next</dd></div>
+                  <div class="rrow"><dt>role</dt><dd>Solo: design, build, demo &middot; 2026</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 01 · the problem ===== -->
+      <section class="card" id="problem">
+        <span class="card-tag">CASE · 01 · PROBLEM</span>
+        <div class="card-inner">
+          <h2 data-anim style="--i:0">The problem</h2>
+          <p class="sub" data-anim style="--i:1">LEAVERS WHO KEEP THEIR ACCESS</p>
+          <div class="prose" data-anim style="--i:2">
+            <p>When an employee leaves, their access is meant to go with them. In practice it often lingers: HR knows about the leaver, IT finds out later, and an old account stays open for days. On an HR system that exposes employee records. On a payroll system it can let someone redirect salaries.</p>
+            <p>Writing a rule against that is easy. Proving the company follows it is the hard part. So I built the whole chain on ServiceNow: the rule as a policy, the policy as controls on each system, the risk as a dollar figure, and the evidence that the controls work, including what happens when one fails.</p>
+          </div>
+          <ul class="caps cs-pair">
+            <li data-anim style="--i:3"><div class="fill">
+              <span class="tk-id">MODULE &middot; POLICY &amp; COMPLIANCE</span>
+              <h3>The rule and its proof</h3>
+              <p>A published policy, a control objective, controls generated per system, attestations with evidence, and an acknowledgement campaign.</p>
+              <a href="#policy">Read the policy side &#9656;</a>
+            </div></li>
+            <li data-anim style="--i:4"><div class="fill">
+              <span class="tk-id">MODULE &middot; RISK MANAGEMENT</span>
+              <h3>The risk in dollars</h3>
+              <p>Two risks scored quantitatively, mitigated by the controls, and reassessed after a real control failure.</p>
+              <a href="#risk">Read the risk side &#9656;</a>
+            </div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===== 02 · policy to controls ===== -->
+      <section class="card" id="policy">
+        <span class="card-tag">CASE · 02 · POLICY</span>
+        <div class="card-inner">
+          <h2 data-anim style="--i:0">From policy to controls</h2>
+          <p class="sub" data-anim style="--i:1">WRITE THE RULE ONCE &middot; APPLY IT TO EVERY SYSTEM</p>
+
+          <div class="cs-items" data-anim style="--i:2">
+            <div><p class="label">Policy lifecycle</p><p>The Personnel Security Policy went through Draft, Review and Awaiting approval before it was Published. Susan Orwell owns it, Karen Zombo reviewed it and Cary Mccamey approved it. Publishing created knowledge article <code>KB0010005</code> v1.0, so employees read the approved version.</p></div>
+            <div><p class="label">Control objective</p><p>Each rule becomes a testable statement. <code>PSP-2.3</code> (rule <b>2.3</b> of the <b>P</b>ersonnel <b>S</b>ecurity <b>P</b>olicy): leaver access is removed within 24 hours of the last working day, and the removal is logged.</p></div>
+            <div><p class="label">Entity type</p><p>The policy applies to an entity type, <em>HR Systems</em>. Entity types templatize entities: instead of linking the policy to each system one by one, you link it once to the type, and it covers the HR Application, the Payroll App and any related system added later. A control is the objective applied to one system, so the platform generated one control for each.</p></div>
+            <div><p class="label">Scale</p><p>The Payroll App joined HR Systems after the policy was published. Its control appeared on its own, and the policy did not change.</p></div>
+            <div><p class="label">Acknowledgement</p><p>A campaign sent the policy to its audience on the employee portal. It closed at 100% accepted, and closing it scheduled next year&rsquo;s campaign automatically.</p></div>
+          </div>
+
+          <div class="cs-figs">
+            <figure class="shot wide" data-anim style="--i:3"><div class="fill">
+              <div class="shot-bar"><em>&#9656;</em>POLICY &middot; COMPLIANCE WORKSPACE</div>
+              <a class="shot-link" href="../assets/img/work/irm-policy.webp" data-title="Personnel Security Policy &middot; Compliance Workspace" data-note="Draft, Review and Awaiting approval complete; Published; 100% compliant">
+                <img src="../assets/img/work/irm-policy.webp" alt="The Personnel Security Policy in the Compliance Workspace: a state bar with Draft, Review and Awaiting approval complete and Published in progress, and overall compliance at 100 percent" loading="lazy"></a>
+            </div></figure>
+            <figure class="shot wide" data-anim style="--i:4"><div class="fill">
+              <div class="shot-bar"><em>&#9656;</em>ONE OBJECTIVE &middot; TWO GENERATED CONTROLS</div>
+              <a class="shot-link" href="../assets/img/work/irm-controls.webp" data-title="PSP-2.3 &middot; generated controls" data-note="One control per system in HR Systems, both in Monitor and Compliant">
+                <img src="../assets/img/work/irm-controls.webp" alt="The control objective Leaver access removed within 24 hours, with two controls: CTRL0020401 on the Payroll App and CTRL0020400 on the HR Application, both in state Monitor with status Compliant" loading="lazy"></a>
+            </div></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 03 · risk ===== -->
+      <section class="card" id="risk">
+        <span class="card-tag">CASE · 03 · RISK</span>
+        <div class="card-inner">
+          <h2 data-anim style="--i:0">Putting a number on risk</h2>
+          <p class="sub" data-anim style="--i:1">SLE &times; ARO = ALE &middot; INHERENT &middot; RESIDUAL</p>
+
+          <div class="cs-items" data-anim style="--i:2">
+            <div><p class="label">Quantitative scoring</p><p>A risk is a risk statement on an entity. I scored it in money: the single loss expectancy (SLE, the cost of one incident) times the annual rate of occurrence (ARO) gives the annual loss expectancy (ALE). I tuned the score bands for a mid-size company: up to $10K Very Low, $25K Low, $50K Moderate, $150K High, $500K Very High.</p></div>
+            <div><p class="label">HR Application</p><p>One incident costs about $50K and happens twice a year: <strong>$100K a year, High</strong>. After a real control failure I reassessed the residual risk at $40K once a year: <strong>$40K, Moderate</strong>.</p></div>
+            <div><p class="label">Payroll App</p><p>An ex-employee could redirect salaries, so one incident costs about $1M, expected once in five years: <strong>$200K a year, Very High</strong>. With the control working, what remains is a small data exposure, $50K once in ten years: <strong>$5K, Very Low</strong>.</p></div>
+            <div><p class="label">Response</p><p>Both risks are mitigated with the same control objective and a mitigation task: the plan, an owner who does the work and a reviewer who approves it, never the same person.</p></div>
+          </div>
+
+          <div class="cs-figs">
+            <figure class="shot wide" data-anim style="--i:3"><div class="fill">
+              <div class="shot-bar"><em>&#9656;</em>PAYROLL RISK &middot; RISK WORKSPACE</div>
+              <a class="shot-link" href="../assets/img/work/irm-risk.webp" data-title="Payroll App: Personnel Termination &middot; Risk Workspace" data-note="Inherent 5 Very High, residual 1 Very Low, in Monitor">
+                <img src="../assets/img/work/irm-risk.webp" alt="The risk Payroll App: Personnel Termination in the Risk Workspace, with a state bar from Draft to Monitor and scores: inherent 5 Very High, residual 1 Very Low" loading="lazy"></a>
+            </div></figure>
+            <figure class="shot wide" data-anim style="--i:4"><div class="fill">
+              <div class="shot-bar"><em>&#9656;</em>SCORING &middot; $1M &times; 0.2 &rarr; $50K &times; 0.1</div>
+              <a class="shot-link" href="../assets/img/work/irm-scoring.webp" data-title="Payroll risk &middot; scoring and response" data-note="Inherent ALE $200,000; residual ALE $5,000; response Mitigate">
+                <img src="../assets/img/work/irm-scoring.webp" alt="Scoring fields: inherent SLE 1,000,000 dollars, ARO 0.2, ALE 200,000; residual SLE 50,000, ARO 0.1, ALE 5,000; response Mitigate with a four-step plan, and an activity log of the changes" loading="lazy"></a>
+            </div></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 04 · proof ===== -->
+      <section class="card" id="proof">
+        <span class="card-tag">CASE · 04 · PROOF</span>
+        <div class="card-inner">
+          <h2 data-anim style="--i:0">Proving it</h2>
+          <p class="sub" data-anim style="--i:1">ATTESTATION &middot; EVIDENCE &middot; INDEPENDENT REVIEW</p>
+
+          <div class="cs-items" data-anim style="--i:2">
+            <div><p class="label">Attestation</p><p>Controls are tested every year with a questionnaire sent to the control owner. Every Yes needs evidence and a No needs an explanation.</p></div>
+            <div><p class="label">Evidence that fits</p><p>Each answer carries its own document: the policy, a screening record for new access and a removal log with timings. Evidence for one system does not prove a control on another, so the Payroll App got its own files.</p></div>
+            <div><p class="label">Separation of duties</p><p>Susan attests and Karen reviews. The control only reaches Monitor once someone other than the owner has checked the evidence, and the activity log records who did each step.</p></div>
+          </div>
+
+          <div class="cs-figs">
+            <figure class="shot wide" data-anim style="--i:3"><div class="fill">
+              <div class="shot-bar"><em>&#9656;</em>ATTESTATION &middot; PAYROLL APP</div>
+              <a class="shot-link" href="../assets/img/work/irm-attestation.webp" data-title="Attestation &middot; Payroll App" data-note="Three Yes answers, each with its own evidence file">
+                <img src="../assets/img/work/irm-attestation.webp" alt="The NIST RMF Personnel Security Attestation for the Payroll App: three questions answered Yes, each with an attached evidence PDF: a policy scope annex, an access screening record and an access removal log" loading="lazy"></a>
+            </div></figure>
+            <figure class="shot wide" data-anim style="--i:4"><div class="fill">
+              <div class="shot-bar"><em>&#9656;</em>WHO DID WHAT &middot; ACTIVITY LOG</div>
+              <a class="shot-link" href="../assets/img/work/irm-sod.webp" data-title="Control CTRL0020401 &middot; activity" data-note="Susan Orwell moved it to Review; Karen Zombo moved it to Monitor">
+                <img src="../assets/img/work/irm-sod.webp" alt="Control CTRL0020401 on the Payroll App, Monitor and Compliant, with an activity log showing Susan Orwell setting Review and Compliant, then Karen Zombo setting Monitor" loading="lazy"></a>
+            </div></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 05 · failure ===== -->
+      <section class="card" id="fail">
+        <span class="card-tag">CASE · 05 · FAILURE</span>
+        <div class="card-inner">
+          <h2 data-anim style="--i:0">When it fails</h2>
+          <p class="sub" data-anim style="--i:1">NO &rarr; ISSUE &rarr; REMEDIATION &rarr; COMPLIANT</p>
+
+          <div class="cs-items" data-anim style="--i:2">
+            <div><p class="label">The failure</p><p>On the HR Application, a leaver kept access for five days. The owner answered No with an explanation, and the control turned Non-compliant straight away.</p></div>
+            <div><p class="label">The issue</p><p>The platform opened an issue on its own. The issue manager analysed it and chose Remediate with an action plan, which created a milestone to track the fix.</p></div>
+            <div><p class="label">Remediation</p><p>IT received a remediation task. The first evidence covered the wrong period, so the reviewer rejected it. The second, a log for the right dates, was approved.</p></div>
+            <div><p class="label">Back to compliant</p><p>Closing the issue returned the control to Compliant without anyone touching it, and the risk was reassessed from High to Moderate with a new mitigation for an automated offboarding trigger.</p></div>
+          </div>
+
+          <div class="cs-figs">
+            <figure class="shot wide" data-anim style="--i:3"><div class="fill">
+              <div class="shot-bar"><em>&#9656;</em>ISSUE &middot; COMPLIANCE WORKSPACE</div>
+              <a class="shot-link" href="../assets/img/work/irm-issue.webp" data-title="IPT0020001 &middot; HR Application has an assessment failure" data-note="Control Attestation Failure, Remediate, Closed Complete">
+                <img src="../assets/img/work/irm-issue.webp" alt="Issue IPT0020001, HR Application has an assessment failure, source Control Attestation Failure, priority 2 High, with every state from New to Closed complete and the response Remediate" loading="lazy"></a>
+            </div></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 06 · debugging ===== -->
+      <section class="card" id="debug">
+        <span class="card-tag">CASE · 06 · DEBUGGING</span>
+        <div class="card-inner">
+          <h2 data-anim style="--i:0">Three things that broke</h2>
+          <p class="sub" data-anim style="--i:1">SYMPTOM &middot; CAUSE &middot; FIX &middot; LESSON</p>
+
+          <div class="cs-bugs">
+            <article class="panel" data-anim style="--i:2"><div class="fill">
+              <div class="p-head"><span>BUG 01 &middot; POLICY</span><span class="pill">FIXED</span></div>
+              <dl class="rows">
+                <div class="rrow"><dt>symptom</dt><dd><h3>The entity type that would not link</h3>Linking HR Systems to the policy failed with <em>Only active policies can be added to an entity type</em>.</dd></div>
+                <div class="rrow"><dt>cause</dt><dd>The policy was still in Draft. Entity types link only to published policies.</dd></div>
+                <div class="rrow"><dt>fix</dt><dd>Added the control objective in Draft, took the policy through review and approval, then linked the entity type.</dd></div>
+                <div class="rrow"><dt>lesson</dt><dd>The order is part of the governance: nothing reaches a system before it is approved.</dd></div>
+              </dl>
+            </div></article>
+
+            <article class="panel" data-anim style="--i:3"><div class="fill">
+              <div class="p-head"><span>BUG 02 &middot; ISSUE</span><span class="pill">FIXED</span></div>
+              <dl class="rows">
+                <div class="rrow"><dt>symptom</dt><dd><h3>The issue that would not close</h3>Every task I could see was closed, yet the issue refused: <em>one of the child issues has open tasks</em>.</dd></div>
+                <div class="rrow"><dt>cause</dt><dd>Choosing Remediate had created a milestone task automatically, and it did not show in the lists I was checking.</dd></div>
+                <div class="rrow"><dt>fix</dt><dd>Searched the task table for anything still open under the issue, found the milestone and closed it.</dd></div>
+                <div class="rrow"><dt>lesson</dt><dd>When the platform says something is open, find it in the data instead of trusting the form.</dd></div>
+              </dl>
+            </div></article>
+
+            <article class="panel" data-anim style="--i:4"><div class="fill">
+              <div class="p-head"><span>BUG 03 &middot; DATA</span><span class="pill">FIXED</span></div>
+              <dl class="rows">
+                <div class="rrow"><dt>symptom</dt><dd><h3>The right number, the wrong control</h3>A control opened by its number showed a different attestation and a different respondent from the one I had configured.</dd></div>
+                <div class="rrow"><dt>cause</dt><dd>The instance&rsquo;s demo data reuses record numbers, so a search by number can land on someone else&rsquo;s record.</dd></div>
+                <div class="rrow"><dt>fix</dt><dd>Opened controls from the risk&rsquo;s Controls list and checked the entity and owner before trusting a record.</dd></div>
+                <div class="rrow"><dt>lesson</dt><dd>Follow the relationships, not the record number.</dd></div>
+              </dl>
+            </div></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 07 · next ===== -->
+      <section class="card" id="next">
+        <span class="card-tag">CASE · 07 · NEXT</span>
+        <div class="card-inner">
+          <h2 data-anim style="--i:0">What I&rsquo;d do next</h2>
+          <p class="sub" data-anim style="--i:1">KNOWN GAPS</p>
+          <ul class="cs-next" data-anim style="--i:2">
+            <li><p>The policy text and the control objective still name only the HR Application. A published objective is read-only, so the fix is a policy version 2.0, through review and approval, that covers every HR system.</p></li>
+            <li><p>I linked the Payroll risk to its control by hand. Linking the risk statement to the control objective would let the platform connect risks and controls on any new system automatically.</p></li>
+            <li><p>Controls are proven by questionnaire today. Indicators that read the system&rsquo;s own data, such as an account still active after a leaver&rsquo;s last day, would test the control continuously instead of once a year.</p></li>
+            <li><p>The automated HR-to-IT offboarding trigger is still an open mitigation task. Until it ships, IT removes access by hand on the same day.</p></li>
+          </ul>
+          <div class="acts" data-anim style="--i:3" ><a class="btn ghost" href="../index.html#work">&#9666; Back to work</a><a class="btn" href="../index.html#contact">Get in touch</a></div>
+          <div class="foot" data-anim style="--i:4"><span>&copy; 2026 MAIS BILTO</span><span>BUILT ON A PERSONAL DEVELOPER INSTANCE &middot; FICTIONAL DATA</span></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="deco" aria-hidden="true">
+    <svg class="cnr tl" width="190" height="150"><use href="#corner"/></svg>
+    <svg class="cnr tr" width="190" height="150"><use href="#corner"/></svg>
+    <svg class="cnr bl" width="190" height="150"><use href="#corner"/></svg>
+    <svg class="cnr br" width="190" height="150"><use href="#corner"/></svg>
+
+    <span class="ln h t"></span><span class="ln h b"></span>
+    <span class="ln v l"></span><span class="ln v r"></span>
+    <span class="ln h t out"></span><span class="ln h b out"></span>
+    <span class="ln v l out"></span><span class="ln v r out"></span>
+
+    <span class="hatch a"></span><span class="hatch b"></span>
+    <span class="hatch c"></span><span class="hatch d"></span>
+
+    <div class="plate"><i></i>MAIS.BILTO // CASE STUDY</div>
+  </div>
+
+</div>
+
+<dialog class="lb" id="lb" aria-label="Image viewer">
+  <button type="button" class="lb-x" id="lb-x" aria-label="Close">&#10005;</button>
+  <button type="button" class="lb-nav prev" id="lb-prev" aria-label="Previous">&#10094;</button>
+  <button type="button" class="lb-nav next" id="lb-next" aria-label="Next">&#10095;</button>
+  <div class="lb-frame">
+    <div class="fill">
+      <img id="lb-img" alt="">
+      <div class="lb-meta"><span id="lb-title"></span><span class="lb-count" id="lb-count"></span><span id="lb-note" class="lb-note"></span><a id="lb-verify" target="_blank" rel="noopener">Verify &#9656;</a></div>
+    </div>
+  </div>
+</dialog>
+
+<script src="../js/main.js" defer></script>
+</body>
+</html>

@@ -260,6 +260,10 @@
     box-shadow:inset 0 0 0 1px var(--alert-dim)}
   [data-status="complete"] .hc-top .pill{color:var(--hud);background:rgba(94,234,212,.1);
     box-shadow:inset 0 0 0 1px rgba(94,234,212,.32)}
+  /* a pill outside a status card (e.g. a case study's summary panel) that marks
+     work still in progress: same red as an active card's pill */
+  .pill.alert{color:var(--alert);background:rgba(251,113,133,.1);
+    box-shadow:inset 0 0 0 1px var(--alert-dim)}
 
   /* footer swaps itself */
   .hc .more,.hc .soon{display:none}
